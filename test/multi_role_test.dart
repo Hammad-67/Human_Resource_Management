@@ -62,13 +62,18 @@ void main() {
       ),
     );
 
-    // Add a pending leave request from Ahmed Raza
-    await state.applyLeave(
+    // Seed a pending team leave request from Ahmed Raza
+    state.addTeamLeaveForTesting(const LeaveApplication(
+      id: 'LV-200',
       type: 'Annual',
       dates: '12 Nov - 14 Nov',
       reason: 'Family wedding',
+      status: 'Pending',
+      appliedDate: 'Today',
       days: 3,
-    );
+      employeeId: '33333333-3333-3333-3333-333333333333',
+      employeeName: 'Ahmed Raza',
+    ));
 
     await tester.pumpWidget(
       ChangeNotifierProvider.value(

@@ -14,13 +14,39 @@ class SalaryUploadScreen extends StatefulWidget {
 
 class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _monthYearController = TextEditingController(text: 'November 2026');
-  final _shortMonthController = TextEditingController(text: 'Nov');
-  final _basicController = TextEditingController(text: '185000');
-  final _allowancesController = TextEditingController(text: '75000');
-  final _taxController = TextEditingController(text: '12500');
-  final _eobiController = TextEditingController(text: '2500');
-  final _creditDateController = TextEditingController(text: '30 Nov 2026');
+  final _monthYearController = TextEditingController();
+  final _shortMonthController = TextEditingController();
+  final _basicController = TextEditingController();
+  final _allowancesController = TextEditingController();
+  final _taxController = TextEditingController();
+  final _eobiController = TextEditingController();
+  final _creditDateController = TextEditingController();
+  String? _targetAuthId;
+
+  @override
+  void initState() {
+    super.initState();
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+    final now = DateTime.now();
+    _monthYearController.text = '${months[now.month - 1]} ${now.year}';
+    _shortMonthController.text = months[now.month - 1].substring(0, 3);
+    final lastDay = DateTime(now.year, now.month + 1, 0).day;
+    _creditDateController.text =
+        '$lastDay ${_shortMonthController.text} ${now.year}';
+  }
 
   String _status = 'Paid';
   bool _saving = false;
@@ -70,12 +96,22 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
         creditedDate: _creditDateController.text.trim(),
       );
 
-      // Default to Ahmed Raza's fixed demo ID or first employee
-      const targetEmpId = '33333333-3333-3333-3333-333333333333';
+      final employees = context.read<AppState>().allEmployees;
+      final target =
+          employees.where((e) => e.authId == _targetAuthId).firstOrNull ??
+              (employees.isNotEmpty ? employees.first : null);
+      if (target == null || target.authId.isEmpty) {
+        throw Exception(
+            'No employee selected. Refresh the staff directory first.');
+      }
+      if (net < 0) {
+        throw Exception('Deductions cannot exceed basic pay + allowances.');
+      }
+      final targetEmpId = target.authId;
       await context.read<AppState>().addSalarySlip(
-        targetEmployeeId: targetEmpId,
-        salary: salary,
-      );
+            targetEmployeeId: targetEmpId,
+            salary: salary,
+          );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -102,6 +138,7 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final employees = context.watch<AppState>().allEmployees;
     return Scaffold(
       backgroundColor: AppTheme.pageBackground,
       appBar: AppBar(
@@ -136,10 +173,32 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Target: Ahmed Raza (EMP-1042)',
-                      style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 12),
-                    ),
+                    if (employees.isEmpty)
+                      const Text(
+                        'No employees loaded — refresh cloud data from Settings, then reopen this screen.',
+                        style:
+                            TextStyle(color: AppTheme.errorRed, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      )
+                    else
+                      DropdownButtonFormField<String>(
+                        initialValue: _targetAuthId ?? employees.first.authId,
+                        decoration: const InputDecoration(
+                          labelText: 'Employee',
+                          filled: true,
+                          fillColor: AppTheme.pageBackground,
+                          border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(10))),
+                        ),
+                        items: employees
+                            .map((e) => DropdownMenuItem(
+                                  value: e.authId,
+                                  child: Text('${e.name} (${e.id})'),
+                                ))
+                            .toList(),
+                        onChanged: (val) => setState(() => _targetAuthId = val),
+                      ),
                   ],
                 ),
               ),
@@ -152,42 +211,47 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
                   children: [
                     const Text(
                       'Slip Breakdown',
-                      style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 16),
+                      style: TextStyle(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16),
                     ),
                     const SizedBox(height: 16),
-
                     Row(
                       children: [
                         Expanded(
                           flex: 2,
-                          child: _buildInput('Month & Year', _monthYearController, 'e.g. Nov 2026'),
+                          child: _buildInput('Month & Year',
+                              _monthYearController, 'e.g. Nov 2026'),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _buildInput('Abbr.', _shortMonthController, 'Nov'),
+                          child: _buildInput(
+                              'Abbr.', _shortMonthController, 'Nov'),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
-
                     _buildNumericInput('Basic Salary (PKR)', _basicController),
                     const SizedBox(height: 14),
-
-                    _buildNumericInput('Allowances (PKR)', _allowancesController),
+                    _buildNumericInput(
+                        'Allowances (PKR)', _allowancesController),
                     const SizedBox(height: 14),
-
-                    _buildNumericInput('Income Tax Deduction (PKR)', _taxController),
+                    _buildNumericInput(
+                        'Income Tax Deduction (PKR)', _taxController),
                     const SizedBox(height: 14),
-
-                    _buildNumericInput('EOBI Contribution (PKR)', _eobiController),
+                    _buildNumericInput(
+                        'EOBI Contribution (PKR)', _eobiController),
                     const SizedBox(height: 14),
-
-                    _buildInput('Credit Date', _creditDateController, 'e.g. 30 Nov 2026'),
+                    _buildInput('Credit Date', _creditDateController,
+                        'e.g. 30 Nov 2026'),
                     const SizedBox(height: 14),
-
                     const Text(
                       'Payment Status',
-                      style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13),
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
@@ -195,19 +259,21 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: AppTheme.pageBackground,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                       items: const [
                         DropdownMenuItem(value: 'Paid', child: Text('Paid')),
-                        DropdownMenuItem(value: 'Processing', child: Text('Processing')),
-                        DropdownMenuItem(value: 'Pending', child: Text('Pending')),
+                        DropdownMenuItem(
+                            value: 'Processing', child: Text('Processing')),
+                        DropdownMenuItem(
+                            value: 'Pending', child: Text('Pending')),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _status = val);
                       },
                     ),
                     const SizedBox(height: 24),
-
                     PrimaryButton(
                       label: _saving ? 'Uploading...' : 'Publish Salary Slip',
                       icon: _saving ? null : Icons.upload_file,
@@ -227,13 +293,22 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13)),
+        Text(label,
+            style: const TextStyle(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w600,
+                fontSize: 13)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: TextInputType.number,
           onChanged: (_) => setState(() {}),
-          validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+          validator: (v) {
+            final parsed = int.tryParse((v ?? '').trim());
+            if (parsed == null) return 'Enter a whole number';
+            if (parsed < 0) return 'Cannot be negative';
+            return null;
+          },
           decoration: InputDecoration(
             filled: true,
             fillColor: AppTheme.pageBackground,
@@ -244,11 +319,16 @@ class _SalaryUploadScreenState extends State<SalaryUploadScreen> {
     );
   }
 
-  Widget _buildInput(String label, TextEditingController controller, String hint) {
+  Widget _buildInput(
+      String label, TextEditingController controller, String hint) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13)),
+        Text(label,
+            style: const TextStyle(
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w600,
+                fontSize: 13)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,

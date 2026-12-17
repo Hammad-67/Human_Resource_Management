@@ -94,7 +94,8 @@ class MoreScreen extends StatelessWidget {
                       context,
                       icon: Icons.admin_panel_settings,
                       title: 'HR Administration Portal',
-                      subtitle: 'Onboard staff, manage salaries, memos & surveys',
+                      subtitle:
+                          'Onboard staff, manage salaries, memos & surveys',
                       badge: 'Admin',
                       onTap: () {
                         Navigator.of(context).push(
@@ -113,7 +114,8 @@ class MoreScreen extends StatelessWidget {
                       context,
                       icon: Icons.assignment_turned_in,
                       title: 'Team Management & Approvals',
-                      subtitle: 'Review direct reports leave requests & tickets',
+                      subtitle:
+                          'Review direct reports leave requests & tickets',
                       badge: '${appState.pendingTeamLeavesCount} Pending',
                       onTap: () {
                         Navigator.of(context).push(
@@ -134,7 +136,8 @@ class MoreScreen extends StatelessWidget {
                     icon: Icons.poll,
                     title: 'Polls & Announcements',
                     subtitle: 'Vote in active surveys and view company updates',
-                    badge: '1 Live',
+                    badge:
+                        '${appState.polls.where((p) => p.isLive).length} Live',
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -149,8 +152,11 @@ class MoreScreen extends StatelessWidget {
                     context,
                     icon: Icons.location_on,
                     title: 'Outdoor Activity',
-                    subtitle: 'Field visit check-ins and scheduled company events',
-                    badge: appState.isOutdoorCheckedIn ? 'Checked in' : '1 Visit',
+                    subtitle:
+                        'Field visit check-ins and scheduled company events',
+                    badge: appState.isOutdoorCheckedIn
+                        ? 'Checked in'
+                        : '${appState.outdoorActivities.where((a) => a.isFieldVisit).length} Visit',
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -165,7 +171,8 @@ class MoreScreen extends StatelessWidget {
                     context,
                     icon: Icons.support_agent,
                     title: 'Case Management',
-                    subtitle: 'Raise and track IT, HR, and Admin support tickets',
+                    subtitle:
+                        'Raise and track IT, HR, and Admin support tickets',
                     badge: '${appState.openCasesCount} Open',
                     onTap: () {
                       Navigator.of(context).push(
@@ -181,7 +188,8 @@ class MoreScreen extends StatelessWidget {
                     context,
                     icon: Icons.person,
                     title: 'My Profile',
-                    subtitle: 'Personal information, emergency contacts & documents',
+                    subtitle:
+                        'Personal information, emergency contacts & documents',
                     badge: null,
                     onTap: () {
                       Navigator.of(context).push(
@@ -197,7 +205,8 @@ class MoreScreen extends StatelessWidget {
                     context,
                     icon: Icons.settings,
                     title: 'Settings & Account',
-                    subtitle: 'Cloud backend status, change password & sign out',
+                    subtitle:
+                        'Cloud backend status, change password & sign out',
                     badge: null,
                     onTap: () {
                       Navigator.of(context).push(

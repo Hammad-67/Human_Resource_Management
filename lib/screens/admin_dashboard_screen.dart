@@ -16,7 +16,9 @@ class AdminDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final allEmployees = appState.allEmployees;
-    final pendingLeaves = appState.teamLeaveApplications.where((l) => l.status == 'Pending').length;
+    final pendingLeaves = appState.teamLeaveApplications
+        .where((l) => l.status == 'Pending')
+        .length;
     final openCases = appState.openCasesCount;
 
     return Scaffold(
@@ -38,7 +40,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _buildMetricCard(
                     title: 'Staff Directory',
-                    value: '${allEmployees.isNotEmpty ? allEmployees.length : 3}',
+                    value: '${allEmployees.length}',
                     subtitle: 'Active employees',
                     icon: Icons.people_outline,
                     color: AppTheme.teal,
@@ -87,12 +89,14 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildActionTile(
               context,
               title: 'Onboard New Employee',
-              subtitle: 'Generate employee ID, department, role, and leave quotas',
+              subtitle:
+                  'Generate employee ID, department, role, and leave quotas',
               icon: Icons.person_add_outlined,
               color: AppTheme.teal,
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CreateEmployeeScreen()),
+                  MaterialPageRoute(
+                      builder: (_) => const CreateEmployeeScreen()),
                 );
               },
             ),
@@ -100,7 +104,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildActionTile(
               context,
               title: 'Upload / Generate Salary Slips',
-              subtitle: 'Disburse monthly breakdown (Basic, allowances, taxes, EOBI)',
+              subtitle:
+                  'Disburse monthly breakdown (Basic, allowances, taxes, EOBI)',
               icon: Icons.receipt_long_outlined,
               color: AppTheme.blue,
               onTap: () {
@@ -118,7 +123,8 @@ class AdminDashboardScreen extends StatelessWidget {
               color: AppTheme.orange,
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ManagerApprovalsScreen()),
+                  MaterialPageRoute(
+                      builder: (_) => const ManagerApprovalsScreen()),
                 );
               },
             ),
@@ -131,7 +137,8 @@ class AdminDashboardScreen extends StatelessWidget {
               color: AppTheme.navy,
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CreateAnnouncementScreen()),
+                  MaterialPageRoute(
+                      builder: (_) => const CreateAnnouncementScreen()),
                 );
               },
             ),
@@ -139,7 +146,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildActionTile(
               context,
               title: 'Create Company Poll',
-              subtitle: 'Publish real-time voting survey with customized options',
+              subtitle:
+                  'Publish real-time voting survey with customized options',
               icon: Icons.how_to_vote_outlined,
               color: AppTheme.purple,
               onTap: () {
@@ -156,7 +164,7 @@ class AdminDashboardScreen extends StatelessWidget {
               const InfoCard(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Demo staff (EMP-1001 Zainab Malik, EMP-1020 Sara Khan, EMP-1042 Ahmed Raza) active.',
+                  'No staff records loaded yet. Onboard an employee or refresh cloud data.',
                   style: TextStyle(color: AppTheme.mutedText, fontSize: 13),
                 ),
               )
@@ -173,10 +181,13 @@ class AdminDashboardScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: AppTheme.teal.withValues(alpha: 0.15),
+                          backgroundColor:
+                              AppTheme.teal.withValues(alpha: 0.15),
                           child: Text(
                             emp.initials,
-                            style: const TextStyle(color: AppTheme.teal, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: AppTheme.teal,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -194,7 +205,8 @@ class AdminDashboardScreen extends StatelessWidget {
                               ),
                               Text(
                                 '${emp.roleDisplay} • ${emp.department}',
-                                style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
+                                style: const TextStyle(
+                                    color: AppTheme.mutedText, fontSize: 12),
                               ),
                             ],
                           ),
@@ -233,7 +245,9 @@ class AdminDashboardScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(color: AppTheme.mutedText, fontSize: 12)),
+              Text(title,
+                  style:
+                      const TextStyle(color: AppTheme.mutedText, fontSize: 12)),
               Icon(icon, color: color, size: 20),
             ],
           ),
@@ -247,7 +261,8 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(color: AppTheme.mutedText, fontSize: 11)),
+          Text(subtitle,
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 11)),
         ],
       ),
     );
@@ -290,15 +305,16 @@ class AdminDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
+                  style:
+                      const TextStyle(color: AppTheme.mutedText, fontSize: 12),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.mutedText),
+          const Icon(Icons.arrow_forward_ios,
+              size: 14, color: AppTheme.mutedText),
         ],
       ),
     );
   }
 }
-

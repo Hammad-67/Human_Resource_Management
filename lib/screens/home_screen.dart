@@ -19,13 +19,20 @@ class HomeScreen extends StatelessWidget {
     final latestLeave = appState.leaveApplications.isNotEmpty
         ? appState.leaveApplications.first
         : null;
+    final salary = appState.currentSalary;
+    final annualBalance =
+        appState.leaveBalances.where((b) => b.type == 'Annual').firstOrNull;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : (hour < 17 ? 'Good afternoon' : 'Good evening');
 
     return Scaffold(
       backgroundColor: AppTheme.pageBackground,
       body: Column(
         children: [
           AppHeader(
-            title: 'Good morning, ${employee.firstName}',
+            title: '$greeting, ${employee.firstName}',
             subtitle: '${employee.roleDisplay} • ${employee.id}',
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -36,10 +43,12 @@ class HomeScreen extends StatelessWidget {
                     IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      icon: const Icon(Icons.notifications_none, color: Colors.white, size: 24),
+                      icon: const Icon(Icons.notifications_none,
+                          color: Colors.white, size: 24),
                       onPressed: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                          MaterialPageRoute(
+                              builder: (_) => const NotificationsScreen()),
                         );
                       },
                     ),
@@ -53,10 +62,14 @@ class HomeScreen extends StatelessWidget {
                             color: AppTheme.errorRed,
                             shape: BoxShape.circle,
                           ),
-                          constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                          constraints:
+                              const BoxConstraints(minWidth: 16, minHeight: 16),
                           child: Text(
                             '${appState.unreadNotificationsCount}',
-                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -97,7 +110,10 @@ class HomeScreen extends StatelessWidget {
                               color: AppTheme.purple.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.admin_panel_settings_outlined, color: AppTheme.purple, size: 24),
+                            child: const Icon(
+                                Icons.admin_panel_settings_outlined,
+                                color: AppTheme.purple,
+                                size: 24),
                           ),
                           const SizedBox(width: 12),
                           const Expanded(
@@ -106,12 +122,16 @@ class HomeScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'HR Admin Portal',
-                                  style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 14),
+                                  style: TextStyle(
+                                      color: AppTheme.navy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14),
                                 ),
                                 SizedBox(height: 2),
                                 Text(
                                   'Manage staff, salaries & company memos',
-                                  style: TextStyle(color: AppTheme.mutedText, fontSize: 11),
+                                  style: TextStyle(
+                                      color: AppTheme.mutedText, fontSize: 11),
                                 ),
                               ],
                             ),
@@ -120,15 +140,20 @@ class HomeScreen extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.purple,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
                             ),
                             onPressed: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const AdminDashboardScreen()),
                               );
                             },
-                            child: const Text('Admin Hub', style: TextStyle(fontSize: 12)),
+                            child: const Text('Admin Hub',
+                                style: TextStyle(fontSize: 12)),
                           ),
                         ],
                       ),
@@ -145,7 +170,8 @@ class HomeScreen extends StatelessWidget {
                               color: AppTheme.blue.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.groups_outlined, color: AppTheme.blue, size: 24),
+                            child: const Icon(Icons.groups_outlined,
+                                color: AppTheme.blue, size: 24),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -154,12 +180,16 @@ class HomeScreen extends StatelessWidget {
                               children: [
                                 const Text(
                                   'Team Approvals',
-                                  style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 14),
+                                  style: TextStyle(
+                                      color: AppTheme.navy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${appState.pendingTeamLeavesCount} pending requests',
-                                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 11),
+                                  style: const TextStyle(
+                                      color: AppTheme.mutedText, fontSize: 11),
                                 ),
                               ],
                             ),
@@ -168,15 +198,20 @@ class HomeScreen extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.blue,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
                             ),
                             onPressed: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const ManagerApprovalsScreen()),
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const ManagerApprovalsScreen()),
                               );
                             },
-                            child: const Text('Review', style: TextStyle(fontSize: 12)),
+                            child: const Text('Review',
+                                style: TextStyle(fontSize: 12)),
                           ),
                         ],
                       ),
@@ -199,21 +234,21 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 270),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.calendar_today,
                                     size: 15,
                                     color: AppTheme.mutedText,
                                   ),
-                                  SizedBox(width: 6),
+                                  const SizedBox(width: 6),
                                   Flexible(
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Text(
-                                        'Today • Thu, 29 Oct 2026',
-                                        style: TextStyle(
+                                        'Today • ${AppState.formatWeekday(DateTime.now())}, ${AppState.formatDayLabel(DateTime.now())} ${DateTime.now().year}',
+                                        style: const TextStyle(
                                           color: AppTheme.bodyText,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
@@ -228,7 +263,9 @@ class HomeScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 StatusPill(
-                                  appState.isCheckedIn ? 'Present' : 'Checked Out',
+                                  appState.isCheckedIn
+                                      ? 'Present'
+                                      : 'Checked Out',
                                 ),
                                 const SizedBox(width: 6),
                                 const StatusPill('Office'),
@@ -240,7 +277,9 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           appState.isCheckedIn
                               ? 'Checked in ${appState.todayCheckInTime}'
-                              : 'Checked out ${appState.todayCheckOutTime}',
+                              : (appState.todayCheckOutTime == '--'
+                                  ? 'Not checked in yet'
+                                  : 'Checked out ${appState.todayCheckOutTime}'),
                           style: const TextStyle(
                             color: AppTheme.navy,
                             fontSize: 18,
@@ -250,8 +289,10 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           appState.isCheckedIn
-                              ? 'Working on site • Shift ends at 6:00 PM'
-                              : 'Total shift: ${appState.todayDuration} logged',
+                              ? 'Working on site • ${employee.shift}'
+                              : (appState.todayDuration == '--'
+                                  ? 'Tap Attendance to check in'
+                                  : 'Total shift: ${appState.todayDuration} logged'),
                           style: const TextStyle(
                             color: AppTheme.mutedText,
                             fontSize: 13,
@@ -269,8 +310,12 @@ class HomeScreen extends StatelessWidget {
                         child: _QuickActionCard(
                           icon: Icons.account_balance_wallet,
                           title: 'Salary',
-                          value: 'PKR 121,000',
-                          subtitle: 'Oct • Paid',
+                          value: salary == null
+                              ? 'No slips yet'
+                              : 'PKR ${salary.netPay.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}',
+                          subtitle: salary == null
+                              ? 'Awaiting HR'
+                              : '${salary.shortMonth} • ${salary.status}',
                           onTap: () => appState.setTabIndex(1),
                         ),
                       ),
@@ -279,7 +324,9 @@ class HomeScreen extends StatelessWidget {
                         child: _QuickActionCard(
                           icon: Icons.calendar_month,
                           title: 'Leave',
-                          value: '12 days left',
+                          value: annualBalance == null
+                              ? 'No balance'
+                              : '${annualBalance.remaining} days left',
                           subtitle: 'Annual balance',
                           onTap: () => appState.setTabIndex(2),
                         ),
@@ -293,8 +340,9 @@ class HomeScreen extends StatelessWidget {
                         child: _QuickActionCard(
                           icon: Icons.access_time,
                           title: 'Attendance',
-                          value: '${appState.presentCount} present, ${appState.lateCount} late',
-                          subtitle: 'October summary',
+                          value:
+                              '${appState.presentCount} present, ${appState.lateCount} late',
+                          subtitle: 'Attendance summary',
                           onTap: () => appState.setTabIndex(3),
                         ),
                       ),
@@ -340,22 +388,26 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Salary for October: Paid',
-                                    style: TextStyle(
+                                    salary == null
+                                        ? 'Salary: no slips yet'
+                                        : 'Salary for ${salary.monthYear}: ${salary.status}',
+                                    style: const TextStyle(
                                       color: AppTheme.navy,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Text(
-                                    'Net pay PKR 121,000 • Paid 31 Oct',
-                                    style: TextStyle(
+                                    salary == null
+                                        ? 'HR has not published a payslip yet'
+                                        : 'Net pay PKR ${salary.netPay} • Credited ${salary.creditedDate}',
+                                    style: const TextStyle(
                                       color: AppTheme.mutedText,
                                       fontSize: 12,
                                     ),
@@ -400,8 +452,8 @@ class HomeScreen extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     latestLeave != null
-                                        ? '${latestLeave.dates} • Pending approval'
-                                        : 'Pending approval',
+                                        ? '${latestLeave.dates} • ${latestLeave.status}'
+                                        : 'No leave requests yet',
                                     style: const TextStyle(
                                       color: AppTheme.mutedText,
                                       fontSize: 12,
@@ -410,7 +462,8 @@ class HomeScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            StatusPill(latestLeave?.status ?? 'Pending'),
+                            if (latestLeave != null)
+                              StatusPill(latestLeave.status),
                           ],
                         ),
                       ],
@@ -443,62 +496,53 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const InfoCard(
-                    padding: EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'Winter office timings',
-                                style: TextStyle(
-                                  color: AppTheme.navy,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
+                  if (appState.announcements.isEmpty)
+                    const InfoCard(
+                      padding: EdgeInsets.all(14),
+                      child: Text(
+                        'No announcements yet.',
+                        style:
+                            TextStyle(color: AppTheme.mutedText, fontSize: 13),
+                      ),
+                    )
+                  else
+                    ...appState.announcements.take(2).map(
+                          (announcement) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: InfoCard(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          announcement.title,
+                                          style: const TextStyle(
+                                            color: AppTheme.navy,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                      if (announcement.isPinned)
+                                        const StatusPill('Pinned'),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    announcement.content,
+                                    style: const TextStyle(
+                                      color: AppTheme.bodyText,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            StatusPill('Pinned'),
-                          ],
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Office: 9:00 AM – 5:30 PM from 1 Nov.',
-                          style: TextStyle(
-                            color: AppTheme.bodyText,
-                            fontSize: 13,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const InfoCard(
-                    padding: EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Annual dinner poll is live',
-                          style: TextStyle(
-                            color: AppTheme.navy,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Vote before 31 Oct in Polls & Announcements.',
-                          style: TextStyle(
-                            color: AppTheme.bodyText,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(height: 24),
                 ],
               ),

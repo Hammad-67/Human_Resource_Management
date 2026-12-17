@@ -36,7 +36,8 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
           'Reject Leave Request (${leave.id})',
-          style: const TextStyle(color: AppTheme.navy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+              color: AppTheme.navy, fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -49,7 +50,10 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
             const SizedBox(height: 12),
             const Text(
               'Reason for Rejection',
-              style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 12),
+              style: TextStyle(
+                  color: AppTheme.navy,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -70,24 +74,37 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.mutedText)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppTheme.mutedText)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.errorRed,
               foregroundColor: Colors.white,
             ),
-            onPressed: () {
+            onPressed: () async {
               final reason = reasonController.text.trim();
               Navigator.of(ctx).pop();
-              context.read<AppState>().reviewLeave(
-                applicationId: leave.id,
-                employeeId: leave.employeeId ?? '',
-                leaveType: leave.type,
-                days: leave.days,
-                status: 'Rejected',
-                rejectionReason: reason.isNotEmpty ? reason : 'Declined by manager',
-              );
+              try {
+                await context.read<AppState>().reviewLeave(
+                      applicationId: leave.id,
+                      employeeId: leave.employeeId ?? '',
+                      leaveType: leave.type,
+                      days: leave.days,
+                      status: 'Rejected',
+                      rejectionReason:
+                          reason.isNotEmpty ? reason : 'Declined by manager',
+                    );
+              } catch (e) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(
+                      'Rejection not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                  backgroundColor: AppTheme.errorRed,
+                ));
+                return;
+              }
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Leave request rejected.')),
               );
@@ -102,11 +119,10 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final pendingLeaves = appState.teamLeaveApplications.isNotEmpty
-        ? appState.teamLeaveApplications
-        : appState.leaveApplications;
+    final pendingLeaves = appState.teamLeaveApplications;
 
-    final openCases = appState.cases.where((c) => c.status != 'Closed').toList();
+    final openCases =
+        appState.cases.where((c) => c.status != 'Closed').toList();
 
     return Scaffold(
       backgroundColor: AppTheme.pageBackground,
@@ -129,14 +145,16 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                   const Text('Leave Requests'),
                   const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(
                       color: AppTheme.teal,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${pendingLeaves.where((l) => l.status == "Pending").length}',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -149,14 +167,16 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                   const Text('Desk Tickets'),
                   const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(
                       color: AppTheme.purple,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${openCases.length}',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -177,10 +197,12 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
     );
   }
 
-  Widget _buildLeaveApprovalsList(BuildContext context, List<LeaveApplication> list) {
+  Widget _buildLeaveApprovalsList(
+      BuildContext context, List<LeaveApplication> list) {
     if (list.isEmpty) {
       return const Center(
-        child: Text('No leave applications found for your team.', style: TextStyle(color: AppTheme.mutedText)),
+        child: Text('No leave applications found for your team.',
+            style: TextStyle(color: AppTheme.mutedText)),
       );
     }
 
@@ -206,10 +228,14 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                         radius: 14,
                         backgroundColor: AppTheme.teal.withValues(alpha: 0.15),
                         child: Text(
-                          leave.employeeName != null && leave.employeeName!.isNotEmpty
+                          leave.employeeName != null &&
+                                  leave.employeeName!.isNotEmpty
                               ? leave.employeeName![0]
                               : 'E',
-                          style: const TextStyle(color: AppTheme.teal, fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(
+                              color: AppTheme.teal,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -230,33 +256,45 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppTheme.navy.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      '${leave.type} Leave (${leave.days} day)',
-                      style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 12),
+                      '${leave.type} Leave (${leave.days} day${leave.days == 1 ? '' : 's'})',
+                      style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     leave.dates,
-                    style: const TextStyle(color: AppTheme.bodyText, fontWeight: FontWeight.w600, fontSize: 13),
+                    style: const TextStyle(
+                        color: AppTheme.bodyText,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 'Reason: "${leave.reason}"',
-                style: const TextStyle(color: AppTheme.bodyText, fontSize: 12, fontStyle: FontStyle.italic),
+                style: const TextStyle(
+                    color: AppTheme.bodyText,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic),
               ),
-              if (leave.rejectionReason != null && leave.rejectionReason!.isNotEmpty) ...[
+              if (leave.rejectionReason != null &&
+                  leave.rejectionReason!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
                   'Rejection Note: ${leave.rejectionReason}',
-                  style: const TextStyle(color: AppTheme.errorRed, fontSize: 11),
+                  style:
+                      const TextStyle(color: AppTheme.errorRed, fontSize: 11),
                 ),
               ],
               if (isPending) ...[
@@ -268,7 +306,8 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.errorRed,
                           side: const BorderSide(color: AppTheme.errorRed),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: () => _showRejectDialog(context, leave),
                         icon: const Icon(Icons.close, size: 16),
@@ -281,20 +320,33 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.teal,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
-                        onPressed: () {
-                          context.read<AppState>().reviewLeave(
-                            applicationId: leave.id,
-                            employeeId: leave.employeeId ?? '',
-                            leaveType: leave.type,
-                            days: leave.days,
-                            status: 'Approved',
-                          );
+                        onPressed: () async {
+                          try {
+                            await context.read<AppState>().reviewLeave(
+                                  applicationId: leave.id,
+                                  employeeId: leave.employeeId ?? '',
+                                  leaveType: leave.type,
+                                  days: leave.days,
+                                  status: 'Approved',
+                                );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              content: Text(
+                                  'Approval not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                              backgroundColor: AppTheme.errorRed,
+                            ));
+                            return;
+                          }
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               backgroundColor: AppTheme.successGreen,
-                              content: Text('Leave ${leave.id} approved successfully!'),
+                              content: Text(
+                                  'Leave ${leave.id} approved successfully!'),
                             ),
                           );
                         },
@@ -315,7 +367,8 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
   Widget _buildCasesApprovalList(BuildContext context, List<CaseItem> cases) {
     if (cases.isEmpty) {
       return const Center(
-        child: Text('No active support tickets found.', style: TextStyle(color: AppTheme.mutedText)),
+        child: Text('No active support tickets found.',
+            style: TextStyle(color: AppTheme.mutedText)),
       );
     }
 
@@ -370,30 +423,40 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
                 children: [
                   OutlinedButton(
                     onPressed: () {
-                      context.read<AppState>().updateCaseStatus(c.id, 'In Progress');
+                      context
+                          .read<AppState>()
+                          .updateCaseStatus(c.id, 'In Progress');
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Case ${c.id} set to In Progress')),
+                        SnackBar(
+                            content: Text('Case ${c.id} set to In Progress')),
                       );
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.blue,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
                     ),
-                    child: const Text('Mark In Progress', style: TextStyle(fontSize: 12)),
+                    child: const Text('Mark In Progress',
+                        style: TextStyle(fontSize: 12)),
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      context.read<AppState>().updateCaseStatus(c.id, 'Resolved');
+                      context
+                          .read<AppState>()
+                          .updateCaseStatus(c.id, 'Resolved');
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Case ${c.id} marked as Resolved!')),
+                        SnackBar(
+                            content: Text('Case ${c.id} marked as Resolved!')),
                       );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.successGreen,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
                     ),
-                    child: const Text('Mark Resolved', style: TextStyle(fontSize: 12)),
+                    child: const Text('Mark Resolved',
+                        style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ),
@@ -404,4 +467,3 @@ class _ManagerApprovalsScreenState extends State<ManagerApprovalsScreen>
     );
   }
 }
-

@@ -125,7 +125,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
     }
   }
 
-  void _submitLeave() {
+  Future<void> _submitLeave() async {
     final reason = _reasonController.text.trim();
 
     if (_fromDate == null || _toDate == null) {
@@ -151,11 +151,25 @@ class _LeaveScreenState extends State<LeaveScreen> {
     }
 
     final dateRangeStr = _formatDateRange(_fromDate!, _toDate!);
-    context.read<AppState>().applyLeave(
-          type: _selectedType,
-          dates: dateRangeStr,
-          reason: reason,
-        );
+    final days = _toDate!.difference(_fromDate!).inDays + 1;
+    try {
+      await context.read<AppState>().applyLeave(
+            type: _selectedType,
+            dates: dateRangeStr,
+            reason: reason,
+            days: days,
+          );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll('Exception: ', '')),
+          backgroundColor: AppTheme.statusRedText,
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
 
     // Reset form
     setState(() {
@@ -198,18 +212,28 @@ class _LeaveScreenState extends State<LeaveScreen> {
                 children: [
                   // Balances Row
                   const SectionTitle('Leave Balances'),
-                  Row(
-                    children: balances.map((balance) {
-                      return Expanded(
-                        child: Container(
-                          margin: EdgeInsets.only(
-                            right: balance == balances.last ? 0 : 8,
+                  if (balances.isEmpty)
+                    const InfoCard(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'No leave balances set up yet. Ask HR to add your quotas.',
+                        style:
+                            TextStyle(color: AppTheme.mutedText, fontSize: 13),
+                      ),
+                    )
+                  else
+                    Row(
+                      children: balances.map((balance) {
+                        return Expanded(
+                          child: Container(
+                            margin: EdgeInsets.only(
+                              right: balance == balances.last ? 0 : 8,
+                            ),
+                            child: _buildBalanceCard(balance),
                           ),
-                          child: _buildBalanceCard(balance),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        );
+                      }).toList(),
+                    ),
 
                   // Apply for Leave Form
                   const SectionTitle('Apply for Leave'),
@@ -404,7 +428,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                           controller: _reasonController,
                           maxLines: 2,
                           decoration: InputDecoration(
-                            hintText: 'e.g. Family commitments, medical appointment',
+                            hintText:
+                                'e.g. Family commitments, medical appointment',
                             hintStyle: const TextStyle(
                               color: AppTheme.mutedText,
                               fontSize: 13,

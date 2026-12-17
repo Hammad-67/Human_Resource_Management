@@ -43,11 +43,11 @@ class AttendanceScreen extends StatelessWidget {
                           children: [
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 270),
-                              child: const FittedBox(
+                              child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  'Today • Thu, 29 Oct 2026',
-                                  style: TextStyle(
+                                  'Today • ${AppState.formatWeekday(DateTime.now())}, ${AppState.formatDayLabel(DateTime.now())} ${DateTime.now().year}',
+                                  style: const TextStyle(
                                     color: AppTheme.navy,
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
@@ -55,7 +55,11 @@ class AttendanceScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            StatusPill(isCheckedIn ? 'Present' : 'Checked Out'),
+                            StatusPill(isCheckedIn
+                                ? 'Present'
+                                : (appState.todayCheckOutTime == '--'
+                                    ? 'Not checked in'
+                                    : 'Checked Out')),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -89,7 +93,9 @@ class AttendanceScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Office • ${appState.todayDuration}',
+                          appState.todayDuration == '--'
+                              ? 'No shift logged yet today'
+                              : 'Office • ${appState.todayDuration}',
                           style: const TextStyle(
                             color: AppTheme.mutedText,
                             fontSize: 13,
@@ -99,22 +105,35 @@ class AttendanceScreen extends StatelessWidget {
                         PrimaryButton(
                           label: isCheckedIn ? 'Check out' : 'Check in',
                           icon: isCheckedIn ? Icons.logout : Icons.login,
-                          isSecondary: isCheckedIn, // Navy when checked in, Teal when ready to check in
-                          onPressed: () {
+                          isSecondary:
+                              isCheckedIn, // Navy when checked in, Teal when ready to check in
+                          onPressed: () async {
                             final wasCheckedIn = isCheckedIn;
-                            appState.toggleAttendanceCheckInOut();
-                            final msg = wasCheckedIn
-                                ? 'Checked out at ${appState.todayCheckOutTime}'
-                                : 'Checked in at ${appState.todayCheckInTime}';
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(msg),
-                                backgroundColor: wasCheckedIn
-                                    ? AppTheme.navy
-                                    : AppTheme.statusGreenText,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
+                            try {
+                              await appState.toggleAttendanceCheckInOut();
+                              if (!context.mounted) return;
+                              final msg = wasCheckedIn
+                                  ? 'Checked out at ${appState.todayCheckOutTime}'
+                                  : 'Checked in at ${appState.todayCheckInTime}';
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(msg),
+                                  backgroundColor: wasCheckedIn
+                                      ? AppTheme.navy
+                                      : AppTheme.statusGreenText,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Attendance not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                                  backgroundColor: AppTheme.errorRed,
+                                ),
+                              );
+                            }
                           },
                         ),
                       ],
@@ -122,7 +141,7 @@ class AttendanceScreen extends StatelessWidget {
                   ),
 
                   // October Summary Card
-                  const SectionTitle('October Summary'),
+                  const SectionTitle('Attendance Summary'),
                   InfoCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -243,7 +262,9 @@ class AttendanceScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  day.dayOfWeek.length > 3 ? day.dayOfWeek.substring(0, 3) : day.dayOfWeek,
+                  day.dayOfWeek.length > 3
+                      ? day.dayOfWeek.substring(0, 3)
+                      : day.dayOfWeek,
                   style: const TextStyle(
                     color: AppTheme.mutedText,
                     fontSize: 11,

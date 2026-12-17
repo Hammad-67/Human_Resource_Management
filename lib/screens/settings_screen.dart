@@ -37,7 +37,10 @@ class SettingsScreen extends StatelessWidget {
                     backgroundColor: AppTheme.teal,
                     child: Text(
                       employee.initials,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -47,16 +50,23 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Text(
                           employee.name,
-                          style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16),
                         ),
                         Text(
                           '${employee.roleDisplay} • ${employee.id}',
-                          style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
+                          style: const TextStyle(
+                              color: AppTheme.mutedText, fontSize: 12),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           employee.email,
-                          style: const TextStyle(color: AppTheme.teal, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                              color: AppTheme.teal,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -73,13 +83,19 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.cloud_done_outlined, color: AppTheme.successGreen, size: 20),
-                      SizedBox(width: 8),
+                      const Icon(Icons.cloud_done_outlined,
+                          color: AppTheme.successGreen, size: 20),
+                      const SizedBox(width: 8),
                       Text(
-                        'Supabase PostgreSQL Connected',
-                        style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold, fontSize: 14),
+                        appState.isDemoMode
+                            ? 'Demo mode (offline sample data)'
+                            : 'Supabase PostgreSQL Connected',
+                        style: const TextStyle(
+                            color: AppTheme.navy,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14),
                       ),
                     ],
                   ),
@@ -90,7 +106,10 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Text(
                     SupabaseService.supabaseUrl,
-                    style: TextStyle(color: AppTheme.bodyText, fontSize: 12, fontFamily: 'monospace'),
+                    style: TextStyle(
+                        color: AppTheme.bodyText,
+                        fontSize: 12,
+                        fontFamily: 'monospace'),
                   ),
                   const SizedBox(height: 12),
                   Container(
@@ -102,12 +121,14 @@ class SettingsScreen extends StatelessWidget {
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.info_outline, size: 16, color: AppTheme.navy),
+                        Icon(Icons.info_outline,
+                            size: 16, color: AppTheme.navy),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Schema file `supabase_schema.sql` in project root contains all PostgreSQL tables, RLS security policies, and seed data for demo accounts.',
-                            style: TextStyle(color: AppTheme.bodyText, fontSize: 11),
+                            style: TextStyle(
+                                color: AppTheme.bodyText, fontSize: 11),
                           ),
                         ),
                       ],
@@ -127,11 +148,15 @@ class SettingsScreen extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.lock_reset, color: AppTheme.teal),
-                    title: const Text('Change Password', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.mutedText),
+                    title: const Text('Change Password',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 14)),
+                    trailing: const Icon(Icons.arrow_forward_ios,
+                        size: 14, color: AppTheme.mutedText),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                        MaterialPageRoute(
+                            builder: (_) => const ForgotPasswordScreen()),
                       );
                     },
                   ),
@@ -139,13 +164,21 @@ class SettingsScreen extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.sync, color: AppTheme.blue),
-                    title: const Text('Refresh Cloud Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.mutedText),
+                    title: const Text('Refresh Cloud Data',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 14)),
+                    trailing: const Icon(Icons.arrow_forward_ios,
+                        size: 14, color: AppTheme.mutedText),
                     onTap: () async {
                       await appState.loadUserData();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Cloud data refreshed.')),
+                          SnackBar(
+                              content: Text(appState.isDemoMode
+                                  ? 'Demo mode: sample data is not refreshed from the cloud.'
+                                  : (appState.dbError == null
+                                      ? 'Cloud data refreshed.'
+                                      : 'Refresh finished with errors — see the banner above.'))),
                         );
                       }
                     },

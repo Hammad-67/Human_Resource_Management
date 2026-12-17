@@ -18,7 +18,7 @@ class DatabaseService {
       if (res == null) return null;
       return Employee.fromMap(res);
     } catch (e) {
-      return null;
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -29,7 +29,7 @@ class DatabaseService {
           .map((item) => Employee.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -84,21 +84,21 @@ class DatabaseService {
           'type': 'Annual',
           'remaining': 18,
           'total': 18,
-          'year': 2026,
+          'year': DateTime.now().year,
         },
         {
           'employee_id': id,
           'type': 'Casual',
           'remaining': 10,
           'total': 10,
-          'year': 2026,
+          'year': DateTime.now().year,
         },
         {
           'employee_id': id,
           'type': 'Sick',
           'remaining': 12,
           'total': 12,
-          'year': 2026,
+          'year': DateTime.now().year,
         },
       ]);
     } catch (e) {
@@ -120,13 +120,15 @@ class DatabaseService {
           .map((item) => SalaryMonth.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
   Future<void> addSalary(SalaryMonth salary, String employeeId) async {
     try {
-      await _client.from('salaries').insert(salary.toMap(employeeId: employeeId));
+      await _client
+          .from('salaries')
+          .insert(salary.toMap(employeeId: employeeId));
     } catch (e) {
       throw Exception('Failed to add salary slip: $e');
     }
@@ -145,7 +147,7 @@ class DatabaseService {
           .map((item) => LeaveBalance.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -160,7 +162,7 @@ class DatabaseService {
           .map((item) => LeaveApplication.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -174,7 +176,7 @@ class DatabaseService {
           .map((item) => LeaveApplication.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -220,7 +222,7 @@ class DatabaseService {
       }).eq('app_code', applicationId);
 
       // If approved, deduct remaining from leave_balances
-      if (status == 'Approved') {
+      if (status == 'Approved' && employeeId.isNotEmpty) {
         final balRes = await _client
             .from('leave_balances')
             .select()
@@ -233,16 +235,17 @@ class DatabaseService {
           final updated = (currentRem - days).clamp(0, 99);
           await _client
               .from('leave_balances')
-              .update({'remaining': updated})
-              .eq('id', balRes['id']);
+              .update({'remaining': updated}).eq('id', balRes['id']);
         }
       }
 
       // Notify the employee
+      if (employeeId.isEmpty) return;
       await _client.from('notifications').insert({
         'recipient_id': employeeId,
         'title': 'Leave Application $status',
-        'body': 'Your $leaveType leave ($applicationId) was $status${rejectionReason != null && rejectionReason.isNotEmpty ? ': $rejectionReason' : '.'}',
+        'body':
+            'Your $leaveType leave ($applicationId) was $status${rejectionReason != null && rejectionReason.isNotEmpty ? ': $rejectionReason' : '.'}',
         'type': 'leave',
         'date': 'Today',
       });
@@ -265,13 +268,27 @@ class DatabaseService {
           .map((item) => AttendanceDay.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
-  Future<void> recordAttendance(AttendanceDay day, String employeeId) async {
+  /// Inserts a new attendance row, or updates it when [day] already has an
+  /// id (check-out). Returns the row id.
+  Future<String?> recordAttendance(AttendanceDay day, String employeeId) async {
     try {
-      await _client.from('attendance').insert(day.toMap(empId: employeeId));
+      if (day.id != null && day.id!.isNotEmpty) {
+        await _client
+            .from('attendance')
+            .update(day.toMap(empId: employeeId))
+            .eq('id', day.id!);
+        return day.id;
+      }
+      final res = await _client
+          .from('attendance')
+          .insert(day.toMap(empId: employeeId))
+          .select('id')
+          .single();
+      return res['id']?.toString();
     } catch (e) {
       throw Exception('Failed to record attendance: $e');
     }
@@ -282,7 +299,10 @@ class DatabaseService {
   // --------------------------------------------------------------------------
   Future<List<Poll>> getPolls(String userId) async {
     try {
-      final pollsRes = await _client.from('polls').select().order('created_at', ascending: false);
+      final pollsRes = await _client
+          .from('polls')
+          .select()
+          .order('created_at', ascending: false);
       final List<Poll> list = [];
 
       for (final p in pollsRes) {
@@ -312,14 +332,15 @@ class DatabaseService {
             .maybeSingle();
 
         if (voteRes != null && voteRes['poll_options'] != null) {
-          userVotedIndex = (voteRes['poll_options']['option_index'] as num?)?.toInt();
+          userVotedIndex =
+              (voteRes['poll_options']['option_index'] as num?)?.toInt();
         }
 
         list.add(Poll.fromMap(p, options, userVotedIndex));
       }
       return list;
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -344,8 +365,7 @@ class DatabaseService {
       final current = (opt['votes'] as num).toInt();
       await _client
           .from('poll_options')
-          .update({'votes': current + 1})
-          .eq('id', optionId);
+          .update({'votes': current + 1}).eq('id', optionId);
     } catch (e) {
       throw Exception('Failed to submit vote: $e');
     }
@@ -358,12 +378,16 @@ class DatabaseService {
     required String creatorId,
   }) async {
     try {
-      final pollRes = await _client.from('polls').insert({
-        'question': question.trim(),
-        'ends_date': endsDate.trim(),
-        'is_live': true,
-        'created_by': creatorId,
-      }).select().single();
+      final pollRes = await _client
+          .from('polls')
+          .insert({
+            'question': question.trim(),
+            'ends_date': endsDate.trim(),
+            'is_live': true,
+            'created_by': creatorId,
+          })
+          .select()
+          .single();
 
       final pollId = pollRes['id'];
       final optionsToInsert = [];
@@ -392,7 +416,7 @@ class DatabaseService {
           .map((item) => Announcement.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -429,13 +453,16 @@ class DatabaseService {
           .map((item) => OutdoorActivity.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
-  Future<void> recordOutdoorActivity(OutdoorActivity activity, String employeeId) async {
+  Future<void> recordOutdoorActivity(
+      OutdoorActivity activity, String employeeId) async {
     try {
-      await _client.from('outdoor_activities').insert(activity.toMap(empId: employeeId));
+      await _client
+          .from('outdoor_activities')
+          .insert(activity.toMap(empId: employeeId));
     } catch (e) {
       throw Exception('Failed to record outdoor activity: $e');
     }
@@ -445,8 +472,7 @@ class DatabaseService {
     try {
       await _client
           .from('outdoor_activities')
-          .update({'status': status})
-          .eq('id', id);
+          .update({'status': status}).eq('id', id);
     } catch (e) {
       throw Exception('Failed to update outdoor activity: $e');
     }
@@ -469,7 +495,7 @@ class DatabaseService {
           .map((item) => CaseItem.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
@@ -515,13 +541,15 @@ class DatabaseService {
           .map((item) => AppNotification.fromMap(item as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      return [];
+      throw Exception('Database read failed: $e');
     }
   }
 
   Future<void> markNotificationRead(String id) async {
     try {
-      await _client.from('notifications').update({'is_read': true}).eq('id', id);
+      await _client
+          .from('notifications')
+          .update({'is_read': true}).eq('id', id);
     } catch (_) {}
   }
 }

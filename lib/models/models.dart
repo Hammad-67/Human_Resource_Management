@@ -1,5 +1,7 @@
 class Employee {
   final String id;
+  final String authId;
+  final String designation;
   final String name;
   final String role; // 'employee', 'manager', 'hr_admin'
   final String department;
@@ -14,6 +16,8 @@ class Employee {
 
   const Employee({
     required this.id,
+    this.authId = '',
+    this.designation = '',
     required this.name,
     required this.role,
     required this.department,
@@ -28,7 +32,8 @@ class Employee {
   });
 
   bool get isManager => role.toLowerCase() == 'manager';
-  bool get isHrAdmin => role.toLowerCase() == 'hr_admin' || role.toLowerCase() == 'hr admin';
+  bool get isHrAdmin =>
+      role.toLowerCase() == 'hr_admin' || role.toLowerCase() == 'hr admin';
   bool get isGeneralEmployee => !isManager && !isHrAdmin;
 
   String get roleDisplay {
@@ -37,18 +42,25 @@ class Employee {
     return 'Employee';
   }
 
-  String get firstName => name.trim().split(' ').first;
+  String get firstName {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? 'there' : trimmed.split(RegExp(r'\s+')).first;
+  }
 
   String get initials {
-    final parts = name.trim().split(' ');
+    final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase() : 'WN';
+    return name.isNotEmpty
+        ? name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase()
+        : 'WN';
   }
 
   Employee copyWith({
     String? id,
+    String? authId,
+    String? designation,
     String? name,
     String? role,
     String? department,
@@ -63,6 +75,8 @@ class Employee {
   }) {
     return Employee(
       id: id ?? this.id,
+      authId: authId ?? this.authId,
+      designation: designation ?? this.designation,
       name: name ?? this.name,
       role: role ?? this.role,
       department: department ?? this.department,
@@ -79,22 +93,20 @@ class Employee {
 
   factory Employee.fromMap(Map<String, dynamic> map) {
     return Employee(
-      id: map['emp_id']?.toString() ?? map['id']?.toString() ?? '',
+      id: map['emp_id']?.toString() ?? '',
+      authId: map['id']?.toString() ?? '',
+      designation: map['designation']?.toString() ?? '',
       name: map['name']?.toString() ?? '',
       role: map['role']?.toString() ?? 'employee',
-      department: map['department']?.toString() ?? 'Engineering',
-      joinedDate: map['joined_date']?.toString() ?? '15 Jan 2024',
-      manager: map['manager_name']?.toString() ?? 'Sara Khan',
-      location: map['location']?.toString() ?? 'Lahore Head Office',
-      shift: map['shift']?.toString() ?? 'Morning (09:00 AM - 06:00 PM)',
+      department: map['department']?.toString() ?? '',
+      joinedDate: map['joined_date']?.toString() ?? '',
+      manager: map['manager_name']?.toString() ?? '',
+      location: map['location']?.toString() ?? '',
+      shift: map['shift']?.toString() ?? '',
       email: map['email']?.toString() ?? '',
       phone: map['phone']?.toString() ?? '',
       emergencyContact: map['emergency_contact']?.toString() ?? '',
-      documents: const [
-        'Employment_Contract_2024.pdf',
-        'CNIC_Verified_Copy.pdf',
-        'Degree_HEC_Attested.pdf',
-      ],
+      documents: const [],
     );
   }
 
@@ -144,16 +156,16 @@ class SalaryMonth {
 
   factory SalaryMonth.fromMap(Map<String, dynamic> map) {
     return SalaryMonth(
-      monthYear: map['month_year']?.toString() ?? 'October 2026',
-      shortMonth: map['short_month']?.toString() ?? 'Oct',
-      netPay: (map['net_pay'] as num?)?.toInt() ?? 245000,
-      basicPay: (map['basic_pay'] as num?)?.toInt() ?? 185000,
-      allowances: (map['allowances'] as num?)?.toInt() ?? 75000,
-      deductions: (map['deductions'] as num?)?.toInt() ?? 15000,
-      incomeTax: (map['income_tax'] as num?)?.toInt() ?? 12500,
-      eobi: (map['eobi'] as num?)?.toInt() ?? 2500,
-      status: map['status']?.toString() ?? 'Paid',
-      creditedDate: map['credited_date']?.toString() ?? '01 Nov 2026',
+      monthYear: map['month_year']?.toString() ?? '',
+      shortMonth: map['short_month']?.toString() ?? '',
+      netPay: (map['net_pay'] as num?)?.toInt() ?? 0,
+      basicPay: (map['basic_pay'] as num?)?.toInt() ?? 0,
+      allowances: (map['allowances'] as num?)?.toInt() ?? 0,
+      deductions: (map['deductions'] as num?)?.toInt() ?? 0,
+      incomeTax: (map['income_tax'] as num?)?.toInt() ?? 0,
+      eobi: (map['eobi'] as num?)?.toInt() ?? 0,
+      status: map['status']?.toString() ?? 'Pending',
+      creditedDate: map['credited_date']?.toString() ?? '',
       documentUrl: map['document_url']?.toString(),
     );
   }
@@ -190,8 +202,8 @@ class LeaveBalance {
   factory LeaveBalance.fromMap(Map<String, dynamic> map) {
     return LeaveBalance(
       type: map['type']?.toString() ?? 'Annual',
-      remaining: (map['remaining'] as num?)?.toInt() ?? 12,
-      total: (map['total'] as num?)?.toInt() ?? 18,
+      remaining: (map['remaining'] as num?)?.toInt() ?? 0,
+      total: (map['total'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -221,16 +233,31 @@ class LeaveApplication {
     this.days = 1,
   });
 
+  LeaveApplication copyWith({String? status, String? rejectionReason}) {
+    return LeaveApplication(
+      id: id,
+      type: type,
+      dates: dates,
+      reason: reason,
+      status: status ?? this.status,
+      appliedDate: appliedDate,
+      employeeId: employeeId,
+      employeeName: employeeName,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      days: days,
+    );
+  }
+
   factory LeaveApplication.fromMap(Map<String, dynamic> map) {
     return LeaveApplication(
-      id: map['app_code']?.toString() ?? map['id']?.toString() ?? 'LV-000',
+      id: map['app_code']?.toString() ?? map['id']?.toString() ?? '',
       type: map['type']?.toString() ?? 'Annual',
       dates: map['dates']?.toString() ?? '',
       reason: map['reason']?.toString() ?? '',
       status: map['status']?.toString() ?? 'Pending',
-      appliedDate: map['applied_date']?.toString() ?? 'Today',
+      appliedDate: map['applied_date']?.toString() ?? '',
       employeeId: map['employee_id']?.toString(),
-      employeeName: map['employee_name']?.toString() ?? 'Team Member',
+      employeeName: map['employee_name']?.toString(),
       rejectionReason: map['rejection_reason']?.toString(),
       days: (map['days'] as num?)?.toInt() ?? 1,
     );
@@ -253,6 +280,7 @@ class LeaveApplication {
 }
 
 class AttendanceDay {
+  final String? id;
   final String dayOfWeek;
   final String date;
   final String status;
@@ -263,6 +291,7 @@ class AttendanceDay {
   final String? employeeId;
 
   const AttendanceDay({
+    this.id,
     required this.dayOfWeek,
     required this.date,
     required this.status,
@@ -273,15 +302,35 @@ class AttendanceDay {
     this.employeeId,
   });
 
+  AttendanceDay copyWith(
+      {String? id,
+      String? status,
+      String? checkIn,
+      String? checkOut,
+      String? duration}) {
+    return AttendanceDay(
+      id: id ?? this.id,
+      dayOfWeek: dayOfWeek,
+      date: date,
+      status: status ?? this.status,
+      checkIn: checkIn ?? this.checkIn,
+      checkOut: checkOut ?? this.checkOut,
+      duration: duration ?? this.duration,
+      location: location,
+      employeeId: employeeId,
+    );
+  }
+
   factory AttendanceDay.fromMap(Map<String, dynamic> map) {
     return AttendanceDay(
-      dayOfWeek: map['day_of_week']?.toString() ?? 'Mon',
+      id: map['id']?.toString(),
+      dayOfWeek: map['day_of_week']?.toString() ?? '',
       date: map['date']?.toString() ?? '',
-      status: map['status']?.toString() ?? 'Present',
+      status: map['status']?.toString() ?? '',
       checkIn: map['check_in']?.toString(),
       checkOut: map['check_out']?.toString(),
       duration: map['duration']?.toString(),
-      location: map['location']?.toString() ?? 'Lahore Head Office',
+      location: map['location']?.toString() ?? '',
       employeeId: map['employee_id']?.toString(),
     );
   }
@@ -531,6 +580,20 @@ class CaseItem {
     this.employeeName,
   });
 
+  CaseItem copyWith({String? status, String? updatedDate}) {
+    return CaseItem(
+      id: id,
+      title: title,
+      category: category,
+      status: status ?? this.status,
+      assignedDesk: assignedDesk,
+      updatedDate: updatedDate ?? this.updatedDate,
+      description: description,
+      employeeId: employeeId,
+      employeeName: employeeName,
+    );
+  }
+
   factory CaseItem.fromMap(Map<String, dynamic> map) {
     return CaseItem(
       id: map['id']?.toString() ?? '',
@@ -538,10 +601,10 @@ class CaseItem {
       category: map['category']?.toString() ?? 'IT Support',
       status: map['status']?.toString() ?? 'Open',
       assignedDesk: map['assigned_desk']?.toString() ?? 'IT Desk',
-      updatedDate: map['updated_date']?.toString() ?? 'Today',
+      updatedDate: map['updated_date']?.toString() ?? '',
       description: map['description']?.toString() ?? '',
       employeeId: map['employee_id']?.toString(),
-      employeeName: map['employee_name']?.toString() ?? 'Team Member',
+      employeeName: map['employee_name']?.toString(),
     );
   }
 
