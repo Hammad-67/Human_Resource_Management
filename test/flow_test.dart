@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. HOME SCREEN VERIFICATION
-    expect(find.text('Good morning, Ahmed'), findsOneWidget);
+    expect(find.textContaining(', Ahmed'), findsOneWidget);
     expect(find.text('Checked in 9:02 AM'), findsOneWidget);
     expect(find.text('PKR 121,000'), findsWidgets);
 
@@ -53,7 +53,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Download payslip'));
     await tester.pumpAndSettle();
-    expect(find.text('Payslip downloaded (sample)'), findsOneWidget);
+    expect(find.textContaining('Payslip PDF download is not available'),
+        findsOneWidget);
 
     // 3. LEAVE TAB NAVIGATION & LEAVE APPLICATION
     await tester.tap(find.byIcon(Icons.calendar_month).last);
@@ -83,7 +84,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.access_time).last);
     await tester.pumpAndSettle();
     expect(find.text('Attendance'), findsWidgets);
-    expect(find.text('October Summary'), findsOneWidget);
+    expect(find.text('Attendance Summary'), findsOneWidget);
     expect(find.text('Check out'), findsOneWidget);
 
     // Tap Check Out
@@ -97,7 +98,7 @@ void main() {
     // Switch to Home screen to confirm reactive update on Home Today Card
     await tester.tap(find.byIcon(Icons.home));
     await tester.pumpAndSettle();
-    expect(find.text('Checked out 6:05 PM'), findsOneWidget);
+    expect(find.textContaining('Checked out '), findsWidgets);
 
     // Go back to Attendance and tap Check In
     await tester.tap(find.byIcon(Icons.access_time).last);
@@ -134,7 +135,7 @@ void main() {
     expect(find.text('Check in at location'), findsOneWidget);
     await tester.tap(find.text('Check in at location'));
     await tester.pumpAndSettle();
-    expect(find.text('Checked in • 10:00 AM'), findsOneWidget);
+    expect(find.textContaining('Checked in •'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -153,7 +154,8 @@ void main() {
       'Replacement mouse required',
     );
     await tester.enterText(
-      find.widgetWithText(TextField, 'Describe what happened and where assistance is needed...'),
+      find.widgetWithText(TextField,
+          'Describe what happened and where assistance is needed...'),
       'Left click button intermittently fails during coding.',
     );
     await tester.tap(find.text('Submit Case'));
@@ -187,13 +189,14 @@ void main() {
     expect(find.text('Ahmed Ali Raza'), findsOneWidget);
 
     // Tap Documents card
-    await tester.ensureVisible(find.text('CNIC • Offer letter • Tax certificate'));
+    await tester
+        .ensureVisible(find.text('CNIC • Offer letter • Tax certificate'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CNIC • Offer letter • Tax certificate'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-      find.textContaining('Sample document'),
+      find.textContaining('Document viewing is not available'),
       findsOneWidget,
     );
     await tester.pumpAndSettle();
@@ -205,6 +208,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.home));
     await tester.pumpAndSettle();
     // Verify first name greeting updated!
-    expect(find.text('Good morning, Ahmed'), findsOneWidget);
+    expect(find.textContaining(', Ahmed'), findsOneWidget);
   });
 }

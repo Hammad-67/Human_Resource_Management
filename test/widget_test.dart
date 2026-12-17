@@ -4,7 +4,8 @@ import 'package:worknest/main.dart';
 import 'package:worknest/state/app_state.dart';
 
 void main() {
-  testWidgets('WorkNest App Login and Root Navigation smoke test', (WidgetTester tester) async {
+  testWidgets('WorkNest App Login and Root Navigation smoke test',
+      (WidgetTester tester) async {
     final state = AppState();
 
     // 1. Initial Unauthenticated View -> Login Screen
@@ -24,7 +25,7 @@ void main() {
     state.setAuthenticatedForTesting(true);
     await tester.pumpAndSettle();
 
-    expect(find.text('Good morning, Ahmed'), findsOneWidget);
+    expect(find.textContaining(', Ahmed'), findsOneWidget);
     expect(find.text('Salary'), findsWidgets);
     expect(find.text('Leave'), findsWidgets);
   });

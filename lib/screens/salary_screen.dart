@@ -98,7 +98,8 @@ class SalaryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              _buildBreakdownRow('Basic Pay', 'PKR ${_formatNumber(month.basicPay)}'),
+              _buildBreakdownRow(
+                  'Basic Pay', 'PKR ${_formatNumber(month.basicPay)}'),
               const SizedBox(height: 8),
               _buildBreakdownRow(
                 'Allowances',
@@ -115,9 +116,11 @@ class SalaryScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12, top: 4),
                 child: Column(
                   children: [
-                    _buildSubRow('Income Tax', 'PKR ${_formatNumber(month.incomeTax)}'),
+                    _buildSubRow(
+                        'Income Tax', 'PKR ${_formatNumber(month.incomeTax)}'),
                     const SizedBox(height: 2),
-                    _buildSubRow('EOBI Pension', 'PKR ${_formatNumber(month.eobi)}'),
+                    _buildSubRow(
+                        'EOBI Pension', 'PKR ${_formatNumber(month.eobi)}'),
                   ],
                 ),
               ),
@@ -212,6 +215,34 @@ class SalaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final currentSalary = appState.currentSalary;
+    if (currentSalary == null) {
+      return const Scaffold(
+        backgroundColor: AppTheme.pageBackground,
+        body: Column(children: [
+          AppHeader(title: 'Salary', subtitle: 'Status and past 6 months'),
+          Expanded(
+              child: Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.account_balance_wallet_outlined,
+                            size: 48, color: AppTheme.mutedText),
+                        SizedBox(height: 12),
+                        Text('No salary slips yet',
+                            style: TextStyle(
+                                color: AppTheme.navy,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16)),
+                        SizedBox(height: 4),
+                        Text(
+                            'Your payslips will appear here once HR publishes them.',
+                            style: TextStyle(
+                                color: AppTheme.mutedText, fontSize: 13),
+                            textAlign: TextAlign.center),
+                      ])))),
+        ]),
+      );
+    }
     final months = appState.salaryMonths;
 
     return Scaffold(
@@ -351,13 +382,16 @@ class SalaryScreen extends StatelessWidget {
                               // Scaled height: range 115k to 125k normalized to 25..65 px
                               const double minPay = 115000;
                               const double maxPay = 125000;
-                              final clamped = month.netPay.clamp(minPay, maxPay);
-                              final ratio = (clamped - minPay) / (maxPay - minPay);
+                              final clamped =
+                                  month.netPay.clamp(minPay, maxPay);
+                              final ratio =
+                                  (clamped - minPay) / (maxPay - minPay);
                               final barHeight = 25.0 + (ratio * 40.0);
 
                               return Expanded(
                                 child: GestureDetector(
-                                  onTap: () => _showMonthPayslipModal(context, month),
+                                  onTap: () =>
+                                      _showMonthPayslipModal(context, month),
                                   behavior: HitTestBehavior.opaque,
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.end,
@@ -394,9 +428,9 @@ class SalaryScreen extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      const Text(
-                                        'Paid',
-                                        style: TextStyle(
+                                      Text(
+                                        month.status,
+                                        style: const TextStyle(
                                           color: AppTheme.statusGreenText,
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
@@ -413,10 +447,10 @@ class SalaryScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Total (6 months):',
-                                style: TextStyle(
+                                'Total (last ${months.length > 6 ? 6 : months.length} months):',
+                                style: const TextStyle(
                                   color: AppTheme.navy,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -454,7 +488,8 @@ class SalaryScreen extends StatelessWidget {
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Payslip downloaded (sample)'),
+                          content: Text(
+                              'Payslip PDF download is not available yet. Ask HR for a copy.'),
                           duration: Duration(seconds: 2),
                           backgroundColor: AppTheme.navy,
                         ),

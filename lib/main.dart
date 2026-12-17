@@ -57,9 +57,57 @@ class RootNavigationScreen extends StatelessWidget {
     final currentIndex = appState.currentTabIndex;
 
     return Scaffold(
-      body: IndexedStack(
-        index: currentIndex,
-        children: _screens,
+      body: Column(
+        children: [
+          if (appState.isDemoMode)
+            Container(
+              width: double.infinity,
+              color: AppTheme.statusAmberBg,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: const Text(
+                'Demo mode — sample data, nothing is saved to the cloud.',
+                style: TextStyle(
+                  color: AppTheme.statusAmberText,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          if (appState.dbError != null)
+            Container(
+              width: double.infinity,
+              color: AppTheme.statusRedBg,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud_off_outlined,
+                      color: AppTheme.statusRedText, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      appState.dbError!,
+                      style: const TextStyle(
+                          color: AppTheme.statusRedText, fontSize: 12),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: appState.loadUserData,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          if (appState.isLoading) const LinearProgressIndicator(minHeight: 2),
+          Expanded(
+            child: IndexedStack(
+              index: currentIndex,
+              children: _screens,
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(

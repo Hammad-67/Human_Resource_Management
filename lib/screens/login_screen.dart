@@ -15,7 +15,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'ahmed.raza@demo.worknest');
+  final _emailController =
+      TextEditingController(text: 'ahmed.raza@demo.worknest');
   final _passwordController = TextEditingController(text: 'Employee@123');
   bool _obscurePassword = true;
 
@@ -80,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final state = context.read<AppState>();
     final success = await state.login(
       _emailController.text.trim(),
-      _passwordController.text.trim(),
+      _passwordController.text,
     );
 
     if (!success && mounted) {
@@ -89,7 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: const Duration(seconds: 4),
           backgroundColor: AppTheme.errorRed,
           content: Text(
-            state.authError ?? 'Login failed. Please check credentials or run supabase_schema.sql.',
+            state.authError ??
+                'Login failed. Please check credentials or run supabase_schema.sql.',
             style: const TextStyle(color: Colors.white),
           ),
           action: SnackBarAction(
@@ -201,21 +203,28 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
                           hintText: 'name@worknest.app',
-                          prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                          prefixIcon:
+                              const Icon(Icons.email_outlined, size: 20),
                           filled: true,
                           fillColor: AppTheme.pageBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppTheme.cardBorder),
+                            borderSide:
+                                const BorderSide(color: AppTheme.cardBorder),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppTheme.cardBorder),
+                            borderSide:
+                                const BorderSide(color: AppTheme.cardBorder),
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Please enter your work email';
+                          }
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(value.trim())) {
+                            return 'Please enter a valid email address';
                           }
                           return null;
                         },
@@ -255,11 +264,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           fillColor: AppTheme.pageBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppTheme.cardBorder),
+                            borderSide:
+                                const BorderSide(color: AppTheme.cardBorder),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppTheme.cardBorder),
+                            borderSide:
+                                const BorderSide(color: AppTheme.cardBorder),
                           ),
                         ),
                         validator: (value) {
@@ -305,12 +316,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 46),
                           side: const BorderSide(color: AppTheme.teal),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        icon: const Icon(Icons.offline_bolt_outlined, color: AppTheme.teal, size: 18),
+                        icon: const Icon(Icons.offline_bolt_outlined,
+                            color: AppTheme.teal, size: 18),
                         label: const Text(
                           'Explore Demo Mode (Offline)',
-                          style: TextStyle(color: AppTheme.teal, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: TextStyle(
+                              color: AppTheme.teal,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13),
                         ),
                         onPressed: () => _enterDemoMode(appState),
                       ),
@@ -334,7 +350,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   password: 'Admin@123',
                   badgeColor: AppTheme.purple,
                   icon: Icons.shield_outlined,
-                  description: 'Manage employees, salaries, announcements & polls',
+                  description:
+                      'Manage employees, salaries, announcements & polls',
                 ),
                 const SizedBox(height: 8),
 
@@ -345,7 +362,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   password: 'Manager@123',
                   badgeColor: AppTheme.blue,
                   icon: Icons.groups_outlined,
-                  description: 'Approve team leave requests and resolve tickets',
+                  description:
+                      'Approve team leave requests and resolve tickets',
                 ),
                 const SizedBox(height: 8),
 
@@ -356,7 +374,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   password: 'Employee@123',
                   badgeColor: AppTheme.teal,
                   icon: Icons.badge_outlined,
-                  description: 'Apply for leaves, track attendance, view salary slips',
+                  description:
+                      'Apply for leaves, track attendance, view salary slips',
                 ),
 
                 const SizedBox(height: 24),
@@ -412,7 +431,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -440,7 +460,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
           Icon(
-            isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+            isSelected
+                ? Icons.radio_button_checked
+                : Icons.radio_button_unchecked,
             color: isSelected ? AppTheme.teal : AppTheme.mutedText,
             size: 20,
           ),

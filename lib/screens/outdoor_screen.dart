@@ -13,10 +13,8 @@ class OutdoorScreen extends StatelessWidget {
     final isCheckedIn = appState.isOutdoorCheckedIn;
     final activities = appState.outdoorActivities;
 
-    final fieldVisit = activities.firstWhere(
-      (a) => a.isFieldVisit,
-      orElse: () => activities.first,
-    );
+    final fieldVisits = activities.where((a) => a.isFieldVisit).toList();
+    final fieldVisit = fieldVisits.isNotEmpty ? fieldVisits.first : null;
 
     final upcoming = activities
         .where((a) => !a.isFieldVisit && a.status.toLowerCase() == 'upcoming')
@@ -80,7 +78,7 @@ class OutdoorScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          fieldVisit.title,
+                          fieldVisit?.title ?? 'No field visit scheduled',
                           style: const TextStyle(
                             color: AppTheme.navy,
                             fontSize: 16,
@@ -97,7 +95,8 @@ class OutdoorScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              fieldVisit.time,
+                              fieldVisit?.time ??
+                                  'Scheduled visits will appear here',
                               style: const TextStyle(
                                 color: AppTheme.mutedText,
                                 fontSize: 13,
@@ -106,22 +105,33 @@ class OutdoorScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        if (!isCheckedIn)
+                        if (!isCheckedIn && fieldVisit != null)
                           PrimaryButton(
                             label: 'Check in at location',
                             icon: Icons.my_location,
                             isSecondary: true,
-                            onPressed: () {
-                              appState.checkInOutdoorLocation();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Checked in at Client site, Gulberg',
+                            onPressed: () async {
+                              try {
+                                await appState.checkInOutdoorLocation();
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        'Checked in at ${fieldVisit.location}'),
+                                    backgroundColor: AppTheme.statusGreenText,
+                                    duration: const Duration(seconds: 2),
                                   ),
-                                  backgroundColor: AppTheme.statusGreenText,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
+                                );
+                              } catch (e) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        'Check-in not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                                    backgroundColor: AppTheme.errorRed,
+                                  ),
+                                );
+                              }
                             },
                           )
                         else
@@ -132,24 +142,25 @@ class OutdoorScreen extends StatelessWidget {
                               color: AppTheme.statusGreenBg,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: AppTheme.statusGreenText.withValues(alpha: 0.3),
+                                color: AppTheme.statusGreenText
+                                    .withValues(alpha: 0.3),
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.check_circle,
                                   color: AppTheme.statusGreenText,
                                   size: 18,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Flexible(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Text(
-                                      'Checked in • 10:00 AM',
-                                      style: TextStyle(
+                                      fieldVisit?.status ?? 'Checked in',
+                                      style: const TextStyle(
                                         color: AppTheme.statusGreenText,
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
@@ -166,6 +177,12 @@ class OutdoorScreen extends StatelessWidget {
 
                   // Upcoming Activities Section
                   const SectionTitle('Upcoming Activities'),
+                  if (upcoming.isEmpty)
+                    const InfoCard(
+                        padding: EdgeInsets.all(14),
+                        child: Text('No upcoming activities.',
+                            style: TextStyle(
+                                color: AppTheme.mutedText, fontSize: 13))),
                   ...upcoming.map(
                     (act) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -242,6 +259,12 @@ class OutdoorScreen extends StatelessWidget {
 
                   // Past Activities Section
                   const SectionTitle('Past Activities'),
+                  if (past.isEmpty)
+                    const InfoCard(
+                        padding: EdgeInsets.all(14),
+                        child: Text('No past activities.',
+                            style: TextStyle(
+                                color: AppTheme.mutedText, fontSize: 13))),
                   ...past.map(
                     (act) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),

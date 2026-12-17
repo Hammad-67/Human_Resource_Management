@@ -8,8 +8,7 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   void _showEditProfileModal(BuildContext context, AppState appState) {
-    final nameController =
-        TextEditingController(text: appState.employee.name);
+    final nameController = TextEditingController(text: appState.employee.name);
     final phoneController =
         TextEditingController(text: appState.employee.phone);
     final emergencyController =
@@ -82,11 +81,13 @@ class ProfileScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.all(12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -118,11 +119,13 @@ class ProfileScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.all(12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -153,11 +156,13 @@ class ProfileScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.all(12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                        borderSide:
+                            const BorderSide(color: AppTheme.cardBorder),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -172,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
 
                   PrimaryButton(
                     label: 'Save Changes',
-                    onPressed: () {
+                    onPressed: () async {
                       final newName = nameController.text.trim();
                       final newPhone = phoneController.text.trim();
                       final newEmergency = emergencyController.text.trim();
@@ -190,13 +195,26 @@ class ProfileScreen extends StatelessWidget {
                         return;
                       }
 
-                      appState.updateProfile(
-                        name: newName,
-                        phone: newPhone,
-                        emergencyContact: newEmergency,
-                      );
-
+                      try {
+                        await appState.updateProfile(
+                          name: newName,
+                          phone: newPhone,
+                          emergencyContact: newEmergency,
+                        );
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                                'Profile not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                            backgroundColor: AppTheme.errorRed,
+                          ),
+                        );
+                        return;
+                      }
+                      if (!ctx.mounted) return;
                       Navigator.of(ctx).pop();
+                      if (!context.mounted) return;
 
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -268,7 +286,7 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                '${employee.role} • ${employee.department}',
+                                '${employee.designation.isNotEmpty ? employee.designation : employee.roleDisplay} • ${employee.department}',
                                 style: const TextStyle(
                                   color: AppTheme.mutedText,
                                   fontSize: 12,
@@ -306,13 +324,17 @@ class ProfileScreen extends StatelessWidget {
                         _buildDetailRow(
                           icon: Icons.phone,
                           label: 'Mobile Phone',
-                          value: employee.phone,
+                          value: employee.phone.isEmpty
+                              ? 'Not set'
+                              : employee.phone,
                         ),
                         const Divider(height: 20),
                         _buildDetailRow(
                           icon: Icons.emergency,
                           label: 'Emergency Contact',
-                          value: employee.emergencyContact,
+                          value: employee.emergencyContact.isEmpty
+                              ? 'Not set'
+                              : employee.emergencyContact,
                         ),
                       ],
                     ),
@@ -327,19 +349,25 @@ class ProfileScreen extends StatelessWidget {
                         _buildDetailRow(
                           icon: Icons.supervisor_account,
                           label: 'Reporting Manager',
-                          value: employee.manager,
+                          value: employee.manager.isEmpty
+                              ? 'Not set'
+                              : employee.manager,
                         ),
                         const Divider(height: 20),
                         _buildDetailRow(
                           icon: Icons.business,
                           label: 'Office Location',
-                          value: employee.location,
+                          value: employee.location.isEmpty
+                              ? 'Not set'
+                              : employee.location,
                         ),
                         const Divider(height: 20),
                         _buildDetailRow(
                           icon: Icons.schedule,
                           label: 'Standard Shift',
-                          value: employee.shift,
+                          value: employee.shift.isEmpty
+                              ? 'Not set'
+                              : employee.shift,
                         ),
                       ],
                     ),
@@ -351,12 +379,14 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () {
                       ScaffoldMessenger.of(context).clearSnackBars();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Sample document — viewing is not connected in this demo',
+                            employee.documents.isEmpty
+                                ? 'No documents uploaded yet. Ask HR to add them.'
+                                : 'Document viewing is not available in the app yet.',
                           ),
                           backgroundColor: AppTheme.navy,
-                          duration: Duration(seconds: 2),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
@@ -376,22 +406,26 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'CNIC • Offer letter • Tax certificate',
-                                style: TextStyle(
+                                employee.documents.isEmpty
+                                    ? 'No documents on file'
+                                    : employee.documents.join(' • '),
+                                style: const TextStyle(
                                   color: AppTheme.navy,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Tap to view or download.',
-                                style: TextStyle(
+                                employee.documents.isEmpty
+                                    ? 'HR uploads appear here.'
+                                    : 'Tap for details.',
+                                style: const TextStyle(
                                   color: AppTheme.mutedText,
                                   fontSize: 12,
                                 ),
@@ -422,7 +456,8 @@ class ProfileScreen extends StatelessWidget {
                     onPressed: () async {
                       await appState.logout();
                       if (context.mounted) {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
                       }
                     },
                   ),

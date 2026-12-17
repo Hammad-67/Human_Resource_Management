@@ -97,7 +97,8 @@ class _CasesScreenState extends State<CasesScreen> {
                             items: const [
                               DropdownMenuItem(
                                 value: 'IT',
-                                child: Text('IT — Hardware, Software & Network'),
+                                child:
+                                    Text('IT — Hardware, Software & Network'),
                               ),
                               DropdownMenuItem(
                                 value: 'HR',
@@ -105,7 +106,8 @@ class _CasesScreenState extends State<CasesScreen> {
                               ),
                               DropdownMenuItem(
                                 value: 'Admin',
-                                child: Text('Admin — Access, Facilities & Travel'),
+                                child:
+                                    Text('Admin — Access, Facilities & Travel'),
                               ),
                             ],
                             onChanged: (val) {
@@ -176,7 +178,8 @@ class _CasesScreenState extends State<CasesScreen> {
                         controller: descriptionController,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText: 'Describe what happened and where assistance is needed...',
+                          hintText:
+                              'Describe what happened and where assistance is needed...',
                           hintStyle: const TextStyle(
                             color: AppTheme.mutedText,
                             fontSize: 13,
@@ -211,10 +214,9 @@ class _CasesScreenState extends State<CasesScreen> {
                       PrimaryButton(
                         label: 'Submit Case',
                         icon: Icons.send,
-                        onPressed: () {
+                        onPressed: () async {
                           final title = titleController.text.trim();
-                          final description =
-                              descriptionController.text.trim();
+                          final description = descriptionController.text.trim();
 
                           if (title.isEmpty || description.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -229,14 +231,25 @@ class _CasesScreenState extends State<CasesScreen> {
                             return;
                           }
 
-                          context.read<AppState>().addCase(
-                                category: selectedCategory,
-                                title: title,
-                                description: description,
-                              );
-
+                          try {
+                            await context.read<AppState>().addCase(
+                                  category: selectedCategory,
+                                  title: title,
+                                  description: description,
+                                );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Case not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                                backgroundColor: AppTheme.errorRed,
+                              ),
+                            );
+                            return;
+                          }
+                          if (!context.mounted) return;
                           Navigator.of(ctx).pop();
-
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Case raised'),
@@ -435,7 +448,8 @@ class _CasesScreenState extends State<CasesScreen> {
 
   void _showCaseDetailModal(BuildContext context, CaseItem c) {
     final appState = context.read<AppState>();
-    final canManage = appState.employee.isManager || appState.employee.isHrAdmin;
+    final canManage =
+        appState.employee.isManager || appState.employee.isHrAdmin;
 
     showModalBottomSheet(
       context: context,
@@ -480,18 +494,25 @@ class _CasesScreenState extends State<CasesScreen> {
               const Divider(height: 20),
               const Text(
                 'Case Description',
-                style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
+                style: TextStyle(
+                    color: AppTheme.navy,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13),
               ),
               const SizedBox(height: 6),
               Text(
                 c.description,
-                style: const TextStyle(color: AppTheme.bodyText, fontSize: 14, height: 1.4),
+                style: const TextStyle(
+                    color: AppTheme.bodyText, fontSize: 14, height: 1.4),
               ),
               if (canManage) ...[
                 const Divider(height: 24),
                 const Text(
                   'Update Status (Management)',
-                  style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 12),
+                  style: TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -500,7 +521,9 @@ class _CasesScreenState extends State<CasesScreen> {
                   children: [
                     OutlinedButton(
                       onPressed: () {
-                        context.read<AppState>().updateCaseStatus(c.id, 'In Progress');
+                        context
+                            .read<AppState>()
+                            .updateCaseStatus(c.id, 'In Progress');
                         Navigator.of(ctx).pop();
                       },
                       child: const Text('In Progress'),
@@ -511,14 +534,18 @@ class _CasesScreenState extends State<CasesScreen> {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () {
-                        context.read<AppState>().updateCaseStatus(c.id, 'Resolved');
+                        context
+                            .read<AppState>()
+                            .updateCaseStatus(c.id, 'Resolved');
                         Navigator.of(ctx).pop();
                       },
                       child: const Text('Mark Resolved'),
                     ),
                     OutlinedButton(
                       onPressed: () {
-                        context.read<AppState>().updateCaseStatus(c.id, 'Closed');
+                        context
+                            .read<AppState>()
+                            .updateCaseStatus(c.id, 'Closed');
                         Navigator.of(ctx).pop();
                       },
                       child: const Text('Close Case'),

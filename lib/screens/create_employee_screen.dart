@@ -17,7 +17,8 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   final _emailController = TextEditingController();
   final _designationController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _managerController = TextEditingController(text: 'Sara Khan');
+  final _managerController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   String _selectedRole = 'employee';
   String _selectedDept = 'Engineering';
@@ -39,6 +40,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     _designationController.dispose();
     _phoneController.dispose();
     _managerController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -48,20 +50,22 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
 
     try {
       await context.read<AppState>().createEmployee(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        role: _selectedRole,
-        department: _selectedDept,
-        designation: _designationController.text.trim(),
-        managerName: _managerController.text.trim(),
-        phone: _phoneController.text.trim(),
-      );
+            name: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+            role: _selectedRole,
+            department: _selectedDept,
+            designation: _designationController.text.trim(),
+            managerName: _managerController.text.trim(),
+            phone: _phoneController.text.trim(),
+          );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: AppTheme.successGreen,
-            content: Text('Employee profile created successfully!'),
+            content: Text(
+                'Employee created. Share the initial password securely; they can reset it from the login screen.'),
           ),
         );
         Navigator.of(context).pop();
@@ -108,48 +112,67 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 _buildTextField(
                   label: 'Full Legal Name',
                   controller: _nameController,
                   hint: 'e.g. Usman Tariq',
                   icon: Icons.person_outline,
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 14),
-
                 _buildTextField(
                   label: 'Work Email Address',
                   controller: _emailController,
                   hint: 'e.g. usman.tariq@worknest.app',
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => v == null || !v.contains('@') ? 'Enter valid email' : null,
+                  validator: (v) => v == null || !v.contains('@')
+                      ? 'Enter valid email'
+                      : null,
                 ),
                 const SizedBox(height: 14),
-
+                _buildTextField(
+                  label: 'Initial Login Password',
+                  controller: _passwordController,
+                  hint: 'At least 8 characters',
+                  icon: Icons.lock_outline,
+                  obscureText: true,
+                  validator: (v) => v == null || v.length < 8
+                      ? 'Password must be at least 8 characters'
+                      : null,
+                ),
+                const SizedBox(height: 14),
                 const Text(
                   'Access Role',
-                  style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedRole,
                   decoration: _inputDecoration(Icons.badge_outlined),
                   items: const [
-                    DropdownMenuItem(value: 'employee', child: Text('Regular Employee')),
-                    DropdownMenuItem(value: 'manager', child: Text('Team Manager / Lead')),
-                    DropdownMenuItem(value: 'hr_admin', child: Text('HR Administrator')),
+                    DropdownMenuItem(
+                        value: 'employee', child: Text('Regular Employee')),
+                    DropdownMenuItem(
+                        value: 'manager', child: Text('Team Manager / Lead')),
+                    DropdownMenuItem(
+                        value: 'hr_admin', child: Text('HR Administrator')),
                   ],
                   onChanged: (val) {
                     if (val != null) setState(() => _selectedRole = val);
                   },
                 ),
                 const SizedBox(height: 14),
-
                 const Text(
                   'Department',
-                  style: TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
@@ -163,16 +186,15 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-
                 _buildTextField(
                   label: 'Job Designation / Title',
                   controller: _designationController,
                   hint: 'e.g. Senior Backend Engineer',
                   icon: Icons.work_outline,
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 14),
-
                 _buildTextField(
                   label: 'Direct Reporting Manager',
                   controller: _managerController,
@@ -180,7 +202,6 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   icon: Icons.supervisor_account_outlined,
                 ),
                 const SizedBox(height: 14),
-
                 _buildTextField(
                   label: 'Contact Phone Number',
                   controller: _phoneController,
@@ -189,7 +210,6 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 24),
-
                 PrimaryButton(
                   label: _submitting ? 'Registering...' : 'Register Employee',
                   icon: _submitting ? null : Icons.check,
@@ -209,6 +229,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     required String hint,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
     String? Function(String?)? validator,
   }) {
     return Column(
@@ -216,12 +237,14 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
+          style: const TextStyle(
+              color: AppTheme.navy, fontWeight: FontWeight.w600, fontSize: 13),
         ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
+          obscureText: obscureText,
           validator: validator,
           decoration: _inputDecoration(icon, hint: hint),
         ),

@@ -66,10 +66,29 @@ Run static analysis:
 ```bash
 flutter analyze
 ```
-*(Result: 0 issues found)*
+*(Result: No issues found, verified 17 Dec 2026)*
 
 Run the complete automated test suite:
 ```bash
 flutter test
 ```
-*(Result: All 6 integration and unit tests pass)*
+*(Result: All 11 tests pass, verified 17 Dec 2026)*
+
+---
+
+## 5. Configuration & Notes
+
+- **Supabase endpoint:** defaults to the demo project. Override without code
+  changes: `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`
+  The anon key is publishable by design; never ship a `service_role` key.
+- **Demo mode:** "Explore Demo Mode (Offline)" uses sample data only and is
+  banner-labelled in the app. A real sign-in never shows sample data — empty
+  database results render as empty states.
+- **Onboarding:** HR sets an initial password when creating an employee; the
+  login account and profile row are created together. If email confirmation
+  is enabled in Supabase Auth, the employee must confirm before first sign-in.
+  Share the initial password securely and have them reset it.
+- **Before real employee data:** remove/rotate the demo accounts above and in
+  the login screen, and review `supabase_hardening_proposed.sql` (proposed RLS
+  fixes, not yet applied). Note that re-running `supabase_schema.sql` re-seeds
+  and deletes existing announcements, polls, and cases.

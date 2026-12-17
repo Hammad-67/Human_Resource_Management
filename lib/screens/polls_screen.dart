@@ -16,10 +16,8 @@ class PollsScreen extends StatelessWidget {
     final polls = appState.polls;
     final announcements = appState.announcements;
 
-    final livePoll = polls.firstWhere(
-      (p) => p.isLive,
-      orElse: () => polls.first,
-    );
+    final livePolls = polls.where((p) => p.isLive).toList();
+    final livePoll = livePolls.isNotEmpty ? livePolls.first : null;
 
     final closedPolls = polls.where((p) => !p.isLive).toList();
 
@@ -49,7 +47,17 @@ class PollsScreen extends StatelessWidget {
                 children: [
                   // Live Poll Section
                   const SectionTitle('Live Poll'),
-                  _buildLivePollCard(context, livePoll, appState),
+                  if (livePoll == null)
+                    const InfoCard(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'No live poll right now.',
+                        style:
+                            TextStyle(color: AppTheme.mutedText, fontSize: 13),
+                      ),
+                    )
+                  else
+                    _buildLivePollCard(context, livePoll, appState),
 
                   // Closed Polls Section
                   if (closedPolls.isNotEmpty) ...[
@@ -64,6 +72,15 @@ class PollsScreen extends StatelessWidget {
 
                   // Official Announcements
                   const SectionTitle('Company Announcements'),
+                  if (announcements.isEmpty)
+                    const InfoCard(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'No announcements yet.',
+                        style:
+                            TextStyle(color: AppTheme.mutedText, fontSize: 13),
+                      ),
+                    ),
                   ...announcements.map(
                     (announcement) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -142,7 +159,7 @@ class PollsScreen extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             hasVoted
-                ? 'Thanks for voting! You selected: ${poll.options[poll.userVotedOptionIndex!].text}'
+                ? 'Thanks for voting! You selected: ${poll.userVotedOptionIndex! < poll.options.length ? poll.options[poll.userVotedOptionIndex!].text : ''}'
                 : 'Select one option below to cast your vote:',
             style: TextStyle(
               color: hasVoted ? AppTheme.teal : AppTheme.mutedText,
@@ -161,15 +178,27 @@ class PollsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: hasVoted
                     ? null
-                    : () {
-                        appState.votePoll(poll.id, idx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Thanks for voting!'),
-                            backgroundColor: AppTheme.teal,
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
+                    : () async {
+                        try {
+                          await appState.votePoll(poll.id, idx);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Thanks for voting!'),
+                              backgroundColor: AppTheme.teal,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                  'Vote not saved: ${e.toString().replaceAll('Exception: ', '')}'),
+                              backgroundColor: AppTheme.errorRed,
+                            ),
+                          );
+                        }
                       },
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
@@ -449,12 +478,14 @@ class PollsScreen extends StatelessWidget {
                   ),
                   child: const Icon(Icons.campaign, color: AppTheme.teal),
                 ),
-                title: const Text('Post Announcement', style: TextStyle(fontWeight: FontWeight.bold)),
+                title: const Text('Post Announcement',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: const Text('Publish official company memo or notice'),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CreateAnnouncementScreen()),
+                    MaterialPageRoute(
+                        builder: (_) => const CreateAnnouncementScreen()),
                   );
                 },
               ),
@@ -468,7 +499,8 @@ class PollsScreen extends StatelessWidget {
                   ),
                   child: const Icon(Icons.how_to_vote, color: AppTheme.purple),
                 ),
-                title: const Text('Create New Poll', style: TextStyle(fontWeight: FontWeight.bold)),
+                title: const Text('Create New Poll',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: const Text('Launch interactive survey with choices'),
                 onTap: () {
                   Navigator.of(ctx).pop();
